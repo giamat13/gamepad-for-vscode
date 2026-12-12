@@ -21,17 +21,33 @@ Buttons act only while the VS Code window is focused. The status bar shows wheth
 
 ## Customize
 
-Edit `gamepad.buttons` in your settings. For example:
+Every button, trigger and stick direction can be changed. Edit `gamepad.buttons` in your **user** settings (workspace settings are ignored on purpose). For example:
 
 ```json
 "gamepad.buttons": {
   "LT+X": "say:Fix the error",
-  "START": "workbench.action.showCommands",
-  "BACK": "workbench.action.terminal.toggleTerminal"
-}
+  "BACK": "workbench.action.terminal.toggleTerminal",
+  "START": "script:npm test",
+  "RS_UP": "key:pageup",
+  "RS_DOWN": "key:pagedown",
+  "LB+A": ["workbench.action.files.saveAll", "script:./deploy.ps1"]
+},
+"gamepad.modifiers": ["LT", "LB"]
 ```
 
-Values: any VS Code command id, `say:<message>`, `hold:<command>`, `run`, `commit`, `talk`, or `""` to disable a button. Analog sticks are not read yet.
+Buttons: `A B X Y LB RB LT RT UP DOWN LEFT RIGHT START BACK LS RS LS_UP LS_DOWN LS_LEFT LS_RIGHT RS_UP RS_DOWN RS_LEFT RS_RIGHT`. The Xbox (Guide) button is not available.
+
+| Action | Does |
+|---|---|
+| `some.command.id` | Runs a VS Code command |
+| `script:<command>` | Runs a shell command or your own script as a task, in the workspace folder |
+| `key:ctrl+shift+p` | Presses a keyboard shortcut |
+| `type:<text>` | Types text where the cursor is |
+| `say:<message>` | Sends a message to Claude Code |
+| `run` / `commit` / `talk` | Start or continue debugging / commit / voice typing |
+| `""` | Nothing |
+
+Start an action with `hold:` to require a long press. A list runs its actions in order. A stick held in a direction repeats its action (not for text or scripts). `gamepad.modifiers` chooses which buttons open another layer while held.
 
 ## Notes
 

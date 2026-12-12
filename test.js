@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { createReader } = require('./buttons');
+const { createReader, parseKeys } = require('./buttons');
 
 const read = createReader();
 assert.deepStrictEqual(read('4096 0 0').pressed, [], 'buttons already held on connect are ignored');
@@ -16,4 +16,19 @@ assert.deepStrictEqual(gone.released, ['RT']);
 
 const defaults = require('./package.json').contributes.configuration.properties['gamepad.buttons'].default;
 assert.strictEqual(defaults.Y, 'hold:git.push', 'push must need a long press');
+const pad = createReader();
+pad('0 0 0 0');
+assert.deepStrictEqual(pad('0 0 0 1').pressed, ['LS_UP']);
+assert.deepStrictEqual(pad('0 0 0 16').pressed, ['RS_UP']);
+assert.deepStrictEqual(pad('0 0 0 0').released, ['RS_UP']);
+assert.deepStrictEqual(pad('0 255 0 0').tapped, [], 'a modifier waits for release');
+assert.deepStrictEqual(pad('0 0 0 0').tapped, ['LT']);
+pad('0 255 0 0');
+pad('4096 255 0 0');
+assert.deepStrictEqual(pad('0 0 0 0').tapped, [], 'a used modifier is not a tap');
+pad('0 0 0 0', ['LB']);
+pad('256 0 0 0', ['LB']);
+assert.deepStrictEqual(pad('4352 0 0 0', ['LB']).pressed, ['LB+A']);
+assert.deepStrictEqual(parseKeys('Ctrl+Shift+P'), [17, 16, 80]);
+assert.throws(() => parseKeys('ctrl+nope'));
 console.log('ok');

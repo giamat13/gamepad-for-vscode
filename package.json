@@ -2,7 +2,7 @@
   "name": "gamepad-for-vscode",
   "displayName": "Gamepad for VS Code",
   "description": "Use an Xbox (XInput) gamepad for Git, running code and quick messages to Claude Code.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "GIAMAT13",
   "author": "GIAMAT13",
   "license": "MIT",
@@ -13,19 +13,39 @@
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Other"],
-  "keywords": ["gamepad", "controller", "xbox", "xinput", "claude"],
-  "extensionKind": ["ui"],
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "gamepad",
+    "controller",
+    "xbox",
+    "xinput",
+    "claude"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
   "main": "./extension.js",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
     "configuration": {
       "title": "Gamepad",
       "properties": {
         "gamepad.buttons": {
           "type": "object",
-          "additionalProperties": { "type": "string" },
-          "markdownDescription": "What each button does. Keys: `A B X Y LB RB RT UP DOWN LEFT RIGHT START BACK LS RS`, or `LT+<button>` while holding LT. Values: any VS Code command id, `say:<message>` (send to Claude Code), `hold:<command>` (long press), `run`, `commit`, `talk`, or `\"\"` to disable.",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "markdownDescription": "What each button does.\n\nButtons: `A B X Y LB RB LT RT UP DOWN LEFT RIGHT START BACK LS RS`, stick directions `LS_UP LS_DOWN LS_LEFT LS_RIGHT RS_UP RS_DOWN RS_LEFT RS_RIGHT`, and `<modifier>+<button>` (see `#gamepad.modifiers#`).\n\nActions: a VS Code command id, `script:<shell command>`, `key:ctrl+shift+p`, `type:<text>`, `say:<message to Claude Code>`, `run`, `commit`, `talk`, or `\"\"` to disable. Start with `hold:` for a long press. A list of actions runs them in order.",
           "default": {
             "A": "git.stageAll",
             "B": "git.pull",
@@ -38,10 +58,32 @@
             "LT+B": "say:לא",
             "LT+X": "say:תקן את השגיאה",
             "LT+Y": "say:תמשיך"
+          },
+          "scope": "application"
+        },
+        "gamepad.modifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "LT"
+          ],
+          "scope": "application",
+          "markdownDescription": "Buttons that open another layer while held, e.g. `LB` gives `LB+A`. A modifier's own action runs when it is tapped alone."
+        }
+      }
+    },
+    "taskDefinitions": [
+      {
+        "type": "gamepad",
+        "properties": {
+          "command": {
+            "type": "string"
           }
         }
       }
-    }
+    ]
   },
   "scripts": {
     "test": "node test.js"

@@ -1,5 +1,5 @@
-# Reads an XInput gamepad and prints "buttons lt rt" on every change ("none" when unplugged).
-# Stdin commands: "talk" (Win+H dictation), "say <base64 utf-8>" (type the text and press Enter).
+# Reads an XInput gamepad and prints "buttons lt rt sticks" on every change ("none" when unplugged).
+# Stdin commands: "key <virtual key codes>" (press together), "type <base64 utf-8>" (type the text).
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
 using System;
@@ -24,19 +24,32 @@ public static class Pad {
         i[0].key.vk = vk; i[0].key.scan = scan; i[0].key.flags = flags;
         SendInput(1, i, Marshal.SizeOf(typeof(Input)));
     }
-    static void Down(ushort vk) { Send(vk, 0, 0); }
-    static void Up(ushort vk) { Send(vk, 0, 2); }
+    // arrows, Home/End, Page Up/Down, Insert, Delete and Win are "extended" keys
+    static uint Ext(ushort vk) { return (vk >= 0x21 && vk <= 0x2E) || vk == 0x5B ? 1u : 0u; }
+    static void Down(ushort vk) { Send(vk, 0, Ext(vk)); }
+    static void Up(ushort vk) { Send(vk, 0, Ext(vk) | 2); }
+
+    // one direction per stick (the dominant axis), as bits: up, down, left, right
+    static int Stick(short x, short y) {
+        int ax = Math.Abs((int)x), ay = Math.Abs((int)y);
+        if (Math.Max(ax, ay) < 20000) return 0;
+        return ay >= ax ? (y > 0 ? 1 : 2) : (x < 0 ? 4 : 8);
+    }
 
     static void Read() {
         string line;
         while ((line = Console.In.ReadLine()) != null) {
-            if (line == "talk") { Down(0x5B); Down(0x48); Up(0x48); Up(0x5B); }
-            else if (line.StartsWith("say ")) {
-                foreach (char c in Encoding.UTF8.GetString(Convert.FromBase64String(line.Substring(4)))) {
+            if (line.StartsWith("key ")) {
+                var keys = Array.ConvertAll(line.Substring(4).Split(' '), ushort.Parse);
+                foreach (var k in keys) Down(k);
+                Array.Reverse(keys);
+                foreach (var k in keys) Up(k);
+            }
+            else if (line.StartsWith("type ")) {
+                foreach (char c in Encoding.UTF8.GetString(Convert.FromBase64String(line.Substring(5)))) {
                     Send(0, c, 4); Send(0, c, 6);
                 }
                 Thread.Sleep(100);
-                Down(0x0D); Up(0x0D);
             }
         }
         Environment.Exit(0); // VS Code went away
@@ -49,7 +62,7 @@ public static class Pad {
             string now = "none";
             for (int i = 0; i < 4; i++) {
                 State s;
-                if (XInputGetState(i, out s) == 0) { now = s.buttons + " " + s.lt + " " + s.rt; break; }
+                if (XInputGetState(i, out s) == 0) { now = s.buttons + " " + s.lt + " " + s.rt + " " + (Stick(s.lx, s.ly) | Stick(s.rx, s.ry) << 4); break; }
             }
             if (now != last) { Console.WriteLine(now); Console.Out.Flush(); last = now; }
             Thread.Sleep(now == "none" ? 1000 : 16);
