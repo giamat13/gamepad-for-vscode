@@ -1,0 +1,49 @@
+{
+  "name": "gamepad-for-vscode",
+  "displayName": "Gamepad for VS Code",
+  "description": "Use an Xbox (XInput) gamepad for Git, running code and quick messages to Claude Code.",
+  "version": "0.1.0",
+  "publisher": "GIAMAT13",
+  "author": "GIAMAT13",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GIAMAT13/gamepad-for-vscode"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "keywords": ["gamepad", "controller", "xbox", "xinput", "claude"],
+  "extensionKind": ["ui"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "configuration": {
+      "title": "Gamepad",
+      "properties": {
+        "gamepad.buttons": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "markdownDescription": "What each button does. Keys: `A B X Y LB RB RT UP DOWN LEFT RIGHT START BACK LS RS`, or `LT+<button>` while holding LT. Values: any VS Code command id, `say:<message>` (send to Claude Code), `hold:<command>` (long press), `run`, `commit`, `talk`, or `\"\"` to disable.",
+          "default": {
+            "A": "git.stageAll",
+            "B": "git.pull",
+            "X": "commit",
+            "Y": "hold:git.push",
+            "LB": "run",
+            "RB": "workbench.action.debug.stop",
+            "RT": "talk",
+            "LT+A": "say:כן",
+            "LT+B": "say:לא",
+            "LT+X": "say:תקן את השגיאה",
+            "LT+Y": "say:תמשיך"
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node test.js"
+  }
+}
